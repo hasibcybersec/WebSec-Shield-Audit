@@ -217,7 +217,7 @@ xssInput.addEventListener('input', runXssScan);
 document.querySelectorAll('[data-xss-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
     xssInput.value = btn.dataset.xssPreset === 'safe'
-      ? `const params = new URLSearchParams(window.location.search);\nconst user = params.get('user') || 'Guest';\ndocument.getElementById('welcome').textContent = 'Hello ' + user;`
+      ? `const username = String(userProfile?.name || 'Guest').trim();\nconst el = document.getElementById('welcome');\nel.textContent = 'Hello ' + username;`
       : `const params = new URLSearchParams(window.location.search);\nconst username = params.get('user');\ndocument.getElementById('welcome').innerHTML = 'Hello ' + username;\n\nconst redirectUrl = window.location.hash.slice(1);\nif (redirectUrl) {\n  window.location.href = redirectUrl;\n}\n\nconst rawExpr = params.get('calc');\neval('result = ' + rawExpr);`;
     runXssScan();
   });
