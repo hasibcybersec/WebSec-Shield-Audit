@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSec Shield Audit — CSP, Headers, CORS &amp; XSS Lab | Hasib Hossain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="shield-mark">WSA</div>
+        <div>
+          <h1>WebSec Shield Audit</h1>
+          <p class="subtitle">CSP Policy Analyzer, HTTP Header/CORS/Cookie Auditor &amp; DOM XSS Sink Scanner</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-pill"><span class="dot"></span>Client-Side AppSec Engine</span>
+        <a class="btn-outline" href="https://github.com/hasibcybersec/WebSec-Shield-Audit" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="Web Security Modules">
+      <button class="tab active" data-tab="csp" role="tab" aria-selected="true">01. CSP Analyzer</button>
+      <button class="tab" data-tab="headers" role="tab" aria-selected="false">02. Headers, CORS &amp; Cookies</button>
+      <button class="tab" data-tab="xss" role="tab" aria-selected="false">03. DOM XSS Sink Scanner</button>
+      <button class="tab" data-tab="sri" role="tab" aria-selected="false">04. SRI &amp; security.txt</button>
+    </nav>
+
+    <!-- MODULE 1: CSP ANALYZER -->
+    <section id="tab-csp" class="panel active">
+      <div class="panel-head">
+        <div>
+          <h2>Content-Security-Policy (CSP) Analyzer &amp; Bypass Detector</h2>
+          <p>Detects <code>'unsafe-inline'</code>, <code>'unsafe-eval'</code>, wildcard <code>*</code>, missing <code>object-src 'none'</code>, clickjacking gaps (<code>frame-ancestors</code>), and generates hardened CSP policies.</p>
+        </div>
+        <div class="preset-row">
+          <button class="btn-chip" data-csp-preset="weak" type="button">Load Weak CSP</button>
+          <button class="btn-chip" data-csp-preset="strict" type="button">Load Strict CSP</button>
+        </div>
+      </div>
+
+      <textarea id="csp-input" rows="3" placeholder="Paste Content-Security-Policy header value...">default-src 'self' *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.example.com; style-src 'self' 'unsafe-inline'; img-src * data:;</textarea>
+
+      <div class="summary-strip">
+        <div class="grade-box" id="csp-grade-box">
+          <span class="label">Security Grade</span>
+          <strong id="csp-grade">D</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">Score</span>
+          <strong id="csp-score">40 / 100</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">Directives Parsed</span>
+          <strong id="csp-dir-count">4</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">Critical / High Risks</span>
+          <strong id="csp-risk-count">0</strong>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3 class="subhead">Audit Findings &amp; Bypass Vectors</h3>
+          <div id="csp-findings" class="findings"></div>
+        </div>
+        <div>
+          <h3 class="subhead">Recommended Hardened Baseline CSP</h3>
+          <pre id="csp-hardened" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: HTTP HEADERS, CORS & COOKIES -->
+    <section id="tab-headers" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>HTTP Security Headers, CORS &amp; Cookie Flag Auditor</h2>
+          <p>Paste raw HTTP response headers (from <code>curl -I</code> or Burp Suite) to uncover missing headers, dangerous CORS combinations, weak cookies, and server config fixes.</p>
+        </div>
+        <div class="preset-row">
+          <button class="btn-chip" data-hdr-preset="vuln" type="button">Vulnerable Headers</button>
+          <button class="btn-chip" data-hdr-preset="hardened" type="button">Hardened Headers</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="hdr-input">Raw HTTP Response Headers</label>
+          <textarea id="hdr-input" rows="10">HTTP/1.1 200 OK
+Server: Apache/2.4.49 (Ubuntu)
+X-Powered-By: PHP/8.1.2
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Set-Cookie: session_id=eyJ1c2VyIjoiaGFzaWIifQ; Path=/
+X-Content-Type-Options: nosniff</textarea>
+          <h3 class="subhead" style="margin-top:14px;">Hardening Snippets (Nginx / Apache)</h3>
+          <pre id="hdr-snippet" class="code-box"></pre>
+        </div>
+        <div>
+          <h3 class="subhead">Security Posture Findings (<span id="hdr-score">0/6</span> Core Headers)</h3>
+          <div id="hdr-findings" class="findings"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: DOM XSS SINK SCANNER -->
+    <section id="tab-xss" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Static DOM XSS Sink &amp; Untrusted Source Scanner</h2>
+          <p>Scans client-side JavaScript/HTML snippets for dangerous sinks (<code>innerHTML</code>, <code>eval()</code>, <code>document.write</code>, unsafe redirects) and untrusted DOM sources.</p>
+        </div>
+        <div class="preset-row">
+          <button class="btn-chip" data-xss-preset="vuln" type="button">Load Vulnerable JS</button>
+          <button class="btn-chip" data-xss-preset="safe" type="button">Load Safe JS</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="xss-input">JavaScript / HTML Source Code</label>
+          <textarea id="xss-input" rows="11">const params = new URLSearchParams(window.location.search);
+const username = params.get('user');
+document.getElementById('welcome').innerHTML = 'Hello ' + username;
+
+const redirectUrl = window.location.hash.slice(1);
+if (redirectUrl) {
+  window.location.href = redirectUrl;
+}
+
+const rawExpr = params.get('calc');
+eval('result = ' + rawExpr);</textarea>
+        </div>
+        <div>
+          <h3 class="subhead">Detected Sinks &amp; Remediation (<span id="xss-count">0</span> matches)</h3>
+          <div id="xss-findings" class="findings"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: SRI & SECURITY.TXT -->
+    <section id="tab-sri" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Subresource Integrity (SRI) Hash &amp; RFC 9116 <code>security.txt</code> Generator</h2>
+          <p>Compute real Web Crypto integrity hashes for scripts/stylesheets and generate standards-compliant vulnerability disclosure files.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="subcard">
+          <h3>SRI Integrity Generator</h3>
+          <label class="field-label" for="sri-url">External Script / CSS URL</label>
+          <input id="sri-url" type="text" value="https://cdn.example.com/app.min.js" />
+          <label class="field-label" for="sri-body">Paste File Content</label>
+          <textarea id="sri-body" rows="4">console.log('Verified SRI payload for WebSec Shield Audit');</textarea>
+          <pre id="sri-output" class="code-box"></pre>
+        </div>
+
+        <div class="subcard">
+          <h3>RFC 9116 <code>/.well-known/security.txt</code></h3>
+          <label class="field-label" for="st-email">Security Contact Email</label>
+          <input id="st-email" type="text" value="hasib.cyber.etarnity@gmail.com" />
+          <label class="field-label" for="st-canonical">Canonical URL</label>
+          <input id="st-canonical" type="text" value="https://hasibcybersec.github.io/.well-known/security.txt" />
+          <label class="field-label" for="st-policy">Disclosure Policy URL</label>
+          <input id="st-policy" type="text" value="https://github.com/hasibcybersec/WebSec-Shield-Audit" />
+          <pre id="st-output" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>Engineered by <strong>Hasib Hossain</strong> (<a href="https://github.com/hasibcybersec" target="_blank" rel="noopener">@hasibcybersec</a>) · Cybersecurity &amp; Web Security Specialist · Educational &amp; Authorized AppSec Audits Only</p>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

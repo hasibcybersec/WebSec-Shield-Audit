@@ -1,0 +1,25 @@
+{
+  "name": "websec-shield-audit",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Web Security Auditing & Hardening Suite featuring CSP Analyzer, HTTP Security Headers/CORS/Cookie Auditor, DOM XSS Sink Scanner, SRI Hash & RFC 9116 security.txt Generator.",
+  "scripts": {
+    "dev": "npx --yes serve . -l 4178",
+    "test": "node tests/test_audit.mjs"
+  },
+  "keywords": [
+    "web-security",
+    "csp",
+    "owasp",
+    "xss",
+    "cors",
+    "security-headers",
+    "cybersecurity",
+    "ethical-hacking"
+  ],
+  "author": "Hasib Hossain (hasibcybersec)",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
