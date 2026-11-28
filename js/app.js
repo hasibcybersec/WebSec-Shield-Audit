@@ -2,9 +2,11 @@ import {
   analyzeCsp,
   analyzeHttpHeaders,
   computeSriIntegrity,
+  extractCspFromHeaders,
   generateSecurityTxt,
   scanDomXss,
 } from './security-engine.js';
+import { scanLiveWebsite } from './live-scanner.js';
 
 // Tab Switching
 document.querySelectorAll('.tab').forEach((btn) => {
@@ -53,6 +55,7 @@ function runCsp() {
   cspRiskCount.textContent = String(res.highRisks);
   cspHardened.textContent = res.hardened;
   renderFindings(cspFindings, res.findings);
+  return res;
 }
 cspInput.addEventListener('input', runCsp);
 
@@ -76,6 +79,7 @@ function runHeaders() {
   hdrScore.textContent = `${res.corePresent}/${res.totalCore}`;
   hdrSnippet.textContent = res.snippet;
   renderFindings(hdrFindings, res.findings);
+  return res;
 }
 hdrInput.addEventListener('input', runHeaders);
 
@@ -85,6 +89,105 @@ document.querySelectorAll('[data-hdr-preset]').forEach((btn) => {
       ? `HTTP/2 200\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\nContent-Security-Policy: default-src 'self'; object-src 'none'; frame-ancestors 'none';\nX-Frame-Options: DENY\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin\nPermissions-Policy: camera=(), microphone=(), geolocation=()\nSet-Cookie: __Host-sid=9f8a7b; Path=/; Secure; HttpOnly; SameSite=Strict`
       : `HTTP/1.1 200 OK\nServer: Apache/2.4.49 (Ubuntu)\nX-Powered-By: PHP/8.1.2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true\nSet-Cookie: session_id=eyJ1c2VyIjoiaGFzaWIifQ; Path=/\nX-Content-Type-Options: nosniff`;
     runHeaders();
+  });
+});
+
+// 0. Live Website URL Scan Bar
+const scanForm = document.getElementById('live-scan-form');
+const scanInput = document.getElementById('live-url-input');
+const scanBtn = document.getElementById('live-scan-btn');
+const scanSummary = document.getElementById('live-scan-summary');
+
+function createSummaryCard(labelText, valueText, linkHref, linkLabel) {
+  const card = document.createElement('div');
+  card.className = 'live-card';
+  const lbl = document.createElement('span');
+  lbl.className = 'label';
+  lbl.textContent = labelText;
+  const val = document.createElement('strong');
+  val.textContent = valueText;
+  card.append(lbl, val);
+  if (linkHref) {
+    const a = document.createElement('a');
+    a.href = linkHref;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = linkLabel;
+    card.appendChild(a);
+  }
+  return card;
+}
+
+async function performLiveScan() {
+  scanBtn.disabled = true;
+  scanBtn.textContent = 'Scanning...';
+  scanSummary.classList.remove('hidden');
+  scanSummary.innerHTML = '';
+
+  try {
+    const res = await scanLiveWebsite(scanInput.value);
+    let hdrResult = null;
+    let cspResult = null;
+
+    if (res.rawHeaders) {
+      hdrInput.value = res.rawHeaders;
+      hdrResult = runHeaders();
+      const extractedCsp = extractCspFromHeaders(res.rawHeaders);
+      cspInput.value = extractedCsp;
+      cspResult = runCsp();
+      document.querySelector('.tab[data-tab="headers"]').click();
+    }
+
+    if (res.observatory) {
+      scanSummary.appendChild(
+        createSummaryCard(
+          `MDN Observatory (${res.hostname})`,
+          `Grade ${res.observatory.grade} (${res.observatory.score}) · ${res.observatory.tests_passed}/${res.observatory.tests_quantity} passed`,
+          res.observatory.details_url,
+          'View full MDN report →'
+        )
+      );
+    } else {
+      scanSummary.appendChild(createSummaryCard(`MDN Observatory (${res.hostname})`, 'Unavailable for host'));
+    }
+
+    if (hdrResult) {
+      scanSummary.appendChild(
+        createSummaryCard('Core Security Headers', `${hdrResult.corePresent} / ${hdrResult.totalCore} present`)
+      );
+      scanSummary.appendChild(
+        createSummaryCard('Live CSP Grade', cspResult.directiveCount ? `Grade ${cspResult.grade} (${cspResult.score}/100)` : 'No CSP Header (Grade F)')
+      );
+    } else if (res.headersError) {
+      scanSummary.appendChild(createSummaryCard('Live Headers Fetch', `Unavailable (${res.headersError})`));
+    }
+
+    scanSummary.appendChild(
+      createSummaryCard(
+        'DNS Security (DoH)',
+        `CAA: ${res.hasCaa ? 'Configured' : 'Missing'} · DMARC: ${res.hasDmarc ? 'Active' : 'Missing'}`
+      )
+    );
+  } catch (err) {
+    const errDiv = document.createElement('div');
+    errDiv.className = 'live-error';
+    errDiv.textContent = err.message;
+    scanSummary.appendChild(errDiv);
+  } finally {
+    scanBtn.disabled = false;
+    scanBtn.textContent = 'Scan Website';
+  }
+}
+
+scanForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  performLiveScan();
+});
+
+document.querySelectorAll('[data-url-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    scanInput.value = btn.dataset.urlPreset;
+    performLiveScan();
   });
 });
 
@@ -128,7 +231,7 @@ const sriOutput = document.getElementById('sri-output');
 async function runSri() {
   const sha384 = await computeSriIntegrity(sriBody.value, 'SHA-384');
   const sha256 = await computeSriIntegrity(sriBody.value, 'SHA-256');
-  sriOutput.textContent = `<script src="${sriUrl.value.trim()}"\n  integrity="${sha384}"\n  crossorigin="anonymous"><\/script>\n\n# SHA-256 Alternative:\n${sha256}`;
+  sriOutput.textContent = `<script src="${sriUrl.value.trim()}"\n  integrity="${sha384}"\n  crossorigin="anonymous"></script>\n\n# SHA-256 Alternative:\n${sha256}`;
 }
 sriUrl.addEventListener('input', runSri);
 sriBody.addEventListener('input', runSri);
@@ -147,7 +250,7 @@ function runSecTxt() {
 }
 [stEmail, stCanonical, stPolicy].forEach((el) => el.addEventListener('input', runSecTxt));
 
-// Query parameter tab activation (useful for screenshots / deep links)
+// Query parameter tab activation
 const initTab = new URLSearchParams(window.location.search).get('tab');
 if (initTab) {
   const btn = document.querySelector(`.tab[data-tab="${initTab}"]`);

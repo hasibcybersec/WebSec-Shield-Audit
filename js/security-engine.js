@@ -255,3 +255,37 @@ export function generateSecurityTxt({ email, canonical, policy }) {
     policy.trim() ? `Policy: ${policy.trim()}` : null,
   ].filter(Boolean).join('\n');
 }
+
+/**
+ * Normalizes a user-entered website link or domain into { url, hostname }.
+ */
+export function normalizeTargetUrl(raw) {
+  const cleaned = String(raw || '').trim();
+  if (!cleaned) throw new Error('Please enter a website URL or domain (e.g. https://github.com).');
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  let parsed;
+  try {
+    parsed = new URL(withScheme);
+  } catch {
+    throw new Error('Invalid website URL format.');
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) {
+    throw new Error('Please enter a valid http/https domain (e.g. https://example.com).');
+  }
+  return { url: parsed.toString(), hostname: parsed.hostname.toLowerCase() };
+}
+
+/**
+ * Extracts the Content-Security-Policy header value from raw HTTP response headers.
+ */
+export function extractCspFromHeaders(rawText) {
+  for (const line of String(rawText || '').split(/\r?\n/)) {
+    const idx = line.indexOf(':');
+    if (idx <= 0) continue;
+    if (line.slice(0, idx).trim().toLowerCase() === 'content-security-policy') {
+      return line.slice(idx + 1).trim();
+    }
+  }
+  return '';
+}
+
