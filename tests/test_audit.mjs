@@ -3,7 +3,9 @@ import {
   analyzeCsp,
   analyzeHttpHeaders,
   computeSriIntegrity,
+  extractCspFromHeaders,
   generateSecurityTxt,
+  normalizeTargetUrl,
   scanDomXss,
 } from '../js/security-engine.js';
 
@@ -46,5 +48,13 @@ const st = generateSecurityTxt({
 });
 assert.ok(st.includes('Contact: mailto:hasib.cyber.etarnity@gmail.com'));
 assert.ok(st.includes('Expires: '));
+
+// 7. URL normalizer & CSP extractor from raw HTTP headers
+assert.deepEqual(normalizeTargetUrl('github.com'), { url: 'https://github.com/', hostname: 'github.com' });
+assert.throws(() => normalizeTargetUrl('ftp://invalid'));
+assert.equal(
+  extractCspFromHeaders("HTTP/2 200\nServer: nginx\nContent-Security-Policy: default-src 'self'; object-src 'none';"),
+  "default-src 'self'; object-src 'none';"
+);
 
 console.log('All WebSec Shield Audit tests passed!');
