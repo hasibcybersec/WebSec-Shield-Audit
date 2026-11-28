@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebSec Shield Audit — CSP, Headers, CORS &amp; XSS Lab | Hasib Hossain</title>
+  <title>WebSec Shield Audit — Live URL Scanner, CSP, Headers, CORS &amp; XSS Lab | Hasib Hossain</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,17 +16,39 @@
         <div class="shield-mark">WSA</div>
         <div>
           <h1>WebSec Shield Audit</h1>
-          <p class="subtitle">CSP Policy Analyzer, HTTP Header/CORS/Cookie Auditor &amp; DOM XSS Sink Scanner</p>
+          <p class="subtitle">Live Website Security Scanner, CSP Analyzer, Header/CORS Auditor &amp; DOM XSS Lab</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <span class="badge-pill"><span class="dot"></span>Client-Side AppSec Engine</span>
+        <span class="badge-pill"><span class="dot"></span>Live URL &amp; Client-Side AppSec</span>
         <a class="btn-outline" href="https://github.com/hasibcybersec/WebSec-Shield-Audit" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- TOP LIVE WEBSITE SCAN BAR -->
+    <section class="scan-bar-card" aria-label="Live Website URL Security Scanner">
+      <div class="scan-bar-head">
+        <div>
+          <h2>Scan Any Website URL</h2>
+          <p>Enter your website link to fetch live HTTP security headers, analyze its Content-Security-Policy, and run an MDN HTTP Observatory + DNS posture check.</p>
+        </div>
+        <div class="preset-row">
+          <button class="btn-chip" data-url-preset="https://github.com" type="button">github.com</button>
+          <button class="btn-chip" data-url-preset="https://cloudflare.com" type="button">cloudflare.com</button>
+          <button class="btn-chip" data-url-preset="https://example.com" type="button">example.com</button>
+        </div>
+      </div>
+
+      <form id="live-scan-form" class="scan-form">
+        <input id="live-url-input" type="text" placeholder="Paste website link here (e.g. https://example.com or yoursite.com)..." value="https://github.com" autocomplete="off" />
+        <button id="live-scan-btn" class="btn-scan" type="submit">Scan Website</button>
+      </form>
+
+      <div id="live-scan-summary" class="live-summary hidden"></div>
+    </section>
+
     <nav class="tabs" role="tablist" aria-label="Web Security Modules">
       <button class="tab active" data-tab="csp" role="tab" aria-selected="true">01. CSP Analyzer</button>
       <button class="tab" data-tab="headers" role="tab" aria-selected="false">02. Headers, CORS &amp; Cookies</button>
@@ -39,7 +61,7 @@
       <div class="panel-head">
         <div>
           <h2>Content-Security-Policy (CSP) Analyzer &amp; Bypass Detector</h2>
-          <p>Detects <code>'unsafe-inline'</code>, <code>'unsafe-eval'</code>, wildcard <code>*</code>, missing <code>object-src 'none'</code>, clickjacking gaps (<code>frame-ancestors</code>), and generates hardened CSP policies.</p>
+          <p>Auto-filled when you scan a website above, or paste any CSP header manually to detect <code>'unsafe-inline'</code>, <code>'unsafe-eval'</code>, wildcards, and framing gaps.</p>
         </div>
         <div class="preset-row">
           <button class="btn-chip" data-csp-preset="weak" type="button">Load Weak CSP</button>
@@ -52,11 +74,11 @@
       <div class="summary-strip">
         <div class="grade-box" id="csp-grade-box">
           <span class="label">Security Grade</span>
-          <strong id="csp-grade">D</strong>
+          <strong id="csp-grade">F</strong>
         </div>
         <div class="stat-box">
           <span class="label">Score</span>
-          <strong id="csp-score">40 / 100</strong>
+          <strong id="csp-score">12 / 100</strong>
         </div>
         <div class="stat-box">
           <span class="label">Directives Parsed</span>
@@ -64,7 +86,7 @@
         </div>
         <div class="stat-box">
           <span class="label">Critical / High Risks</span>
-          <strong id="csp-risk-count">0</strong>
+          <strong id="csp-risk-count">2</strong>
         </div>
       </div>
 
@@ -85,7 +107,7 @@
       <div class="panel-head">
         <div>
           <h2>HTTP Security Headers, CORS &amp; Cookie Flag Auditor</h2>
-          <p>Paste raw HTTP response headers (from <code>curl -I</code> or Burp Suite) to uncover missing headers, dangerous CORS combinations, weak cookies, and server config fixes.</p>
+          <p>Auto-populated with live response headers when scanning a URL above, or paste raw headers from <code>curl -I</code> / Burp Suite.</p>
         </div>
         <div class="preset-row">
           <button class="btn-chip" data-hdr-preset="vuln" type="button">Vulnerable Headers</button>

@@ -26,7 +26,9 @@
 
 ## 🚀 Main Features
 
-1. **CSP (Content-Security-Policy) Analyzer & Hardening Builder**
+1. **Live Website URL Security Scanner (Top Scan Bar)**
+   - Enter any website URL or domain (e.g. `https://github.com`) to fetch live HTTP response headers, extract and audit its live **Content-Security-Policy**, check **MDN HTTP Observatory v2** grade & test pass ratio, and verify **DNS CAA & DMARC** records via Google DoH.
+2. **CSP (Content-Security-Policy) Analyzer & Hardening Builder**
    - Parses directives and assigns an **A–F Security Grade** (`0–100` score).
    - Flags `'unsafe-inline'`, `'unsafe-eval'`, wildcard `*`, `http:`/`data:` script sources, missing `default-src`, missing `object-src 'none'`, `frame-ancestors`, and `base-uri` bypass vectors.
    - Generates a hardened baseline CSP policy.
